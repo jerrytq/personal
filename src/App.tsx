@@ -1,11 +1,16 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLinkedin, faGithub } from '@fortawesome/free-brands-svg-icons';
+import DotField from './DotField';
+import ThemeToggle from './ThemeToggle';
+import TiltCard from './TiltCard';
 
 export default function App() {
   return (
     <div className="card-container">
-      <div className="card">
+      <DotField />
+      <ThemeToggle />
+      <TiltCard>
         <div className="content">
           <h1 className="title">Hi, I'm Jerry!</h1>
           <p className="subtitle">
@@ -51,7 +56,7 @@ export default function App() {
             alt="Jerry Zheng"
           />
         </div>
-      </div>
+      </TiltCard>
     </div>
   );
 }

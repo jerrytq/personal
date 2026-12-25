@@ -6,6 +6,32 @@
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: light;
+  --bg-top: #f8fafc;
+  --bg-bottom: #f1f5f9;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --line: #e6edf3;
+  --button: #fbfeff;
+  --dot: #cbd5e1;
+  --sheen-alpha: 0.16;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-top: #0b0f1a;
+  --bg-bottom: #070a12;
+  --surface: #111726;
+  --text: #f1f5f9;
+  --muted: #a3b1c6;
+  --line: #263045;
+  --button: #182034;
+  --dot: #283248;
+  --sheen-alpha: 0.3;
+}
+
 html,
 body,
 #root {
@@ -22,8 +48,54 @@ body {
     Roboto,
     'Helvetica Neue',
     Arial;
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-  color: #0f172a;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color: var(--text);
+}
+
+/* Interactive background */
+.dot-field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    transform 300ms ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  transform: rotate(30deg);
+}
+
+.theme-toggle:focus-visible,
+.link-btn:focus-visible {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 3px;
+}
+
+/* ThemeToggle.tsx animates the circular reveal itself */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* Card layout */
@@ -36,13 +108,21 @@ body {
   padding: 0;
 }
 
-.card {
+.scene {
   width: 100%;
   max-width: 760px;
-  background: #ffffff;
+  margin: 24px;
+  perspective: 1000px;
+  animation: rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.card {
+  width: 100%;
+  background: var(--surface);
   border-radius: 16px;
   padding: 28px;
-  margin: 24px;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -50,7 +130,7 @@ body {
   position: relative;
   border: 2px solid transparent;
   background-image:
-    linear-gradient(#ffffff, #ffffff),
+    linear-gradient(var(--surface), var(--surface)),
     linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #3b82f6);
   background-size:
     auto,
@@ -60,6 +140,30 @@ body {
   animation:
     borderChase 4s linear infinite,
     shadowChase 4s linear infinite;
+}
+
+/* Sheen that follows the cursor, sitting behind the text */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  opacity: var(--sheen, 0);
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(236, 72, 153, var(--sheen-alpha)),
+    rgba(139, 92, 246, var(--sheen-alpha)) 35%,
+    rgba(59, 130, 246, calc(var(--sheen-alpha) / 2)) 60%,
+    transparent 80%
+  );
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
 }
 
 @keyframes borderChase {
@@ -98,14 +202,15 @@ body {
   width: 112px;
   height: 112px;
   border-radius: 50%;
-  background: #e6edf3;
+  background: var(--line);
   margin: 0 0 0 16px;
+  transform: translateZ(calc(var(--sheen, 0) * 26px));
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
   font-size: 28px;
 }
 
@@ -119,6 +224,29 @@ body {
 
 .content {
   text-align: left;
+  transform: translateZ(calc(var(--sheen, 0) * 14px));
+}
+
+/* Contents arrive just after the card */
+.content > *,
+.avatar img {
+  animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.content > .title {
+  animation-delay: 150ms;
+}
+
+.content > .subtitle {
+  animation-delay: 230ms;
+}
+
+.content > .links {
+  animation-delay: 310ms;
+}
+
+.avatar img {
+  animation-delay: 390ms;
 }
 
 .title {
@@ -128,7 +256,7 @@ body {
 
 .subtitle {
   margin: 8px 0 0 0;
-  color: #475569;
+  color: var(--muted);
   font-size: 1rem;
 }
 
@@ -145,9 +273,9 @@ body {
   gap: 8px;
   padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid #e6edf3;
-  background: #fbfeff;
-  color: #0f172a;
+  border: 1px solid var(--line);
+  background: var(--button);
+  color: var(--text);
   text-decoration: none;
   font-weight: 600;
   transition:
@@ -183,5 +311,18 @@ body {
 
   .links {
     justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .card {
+    box-shadow: 0 8px 25px rgba(139, 92, 246, 0.25);
   }
 }
